@@ -1,0 +1,15 @@
+{
+  "name": "preflight",
+  "description": "preflight by Dilip Kumar Saroj: lightweight, enforceable planning and verification workflow for Claude Code.",
+  "owner": {
+    "name": "Dilip Kumar Saroj"
+  },
+  "plugins": [
+    {
+      "name": "preflight",
+      "source": "./",
+      "description": "Size the task, plan first, ask before deciding, verify every phase, checkpoint with git, keep notes on disk.",
+      "version": "0.1.0"
+    }
+  ]
+}
