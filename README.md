@@ -41,7 +41,7 @@ In Claude Code:
 
 ```
 /plugin marketplace add dilipsaroj/skills-preflight
-/plugin install preflight@preflight
+/plugin install preflight@skills-preflight
 ```
 
 Restart Claude Code (or start a new session) so the hooks load.
