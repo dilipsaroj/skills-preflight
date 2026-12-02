@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-02
+- Fix: session-start and prompt hooks still missed the task when Claude Code was started in a parent folder (e.g. `~`), because they only walked up. With no file being edited, they now also look up to 3 folders below the root; one task is used, several are listed. Prunes hidden folders, `node_modules` and `Library` (about 0.1s in a home folder). The plan gate still only walks up from the edited file.
+- Fix: session-start no longer says "This project uses preflight" in folders without `.planning/`.
+- Per-prompt size reminder now says to skip it for questions that change nothing.
+
 ## 0.1.1 — 2026-12-02
 - Fix: hooks found no task when Claude Code was started in a parent folder of the project, so the plan gate and stop gate silently did nothing. Hooks now walk up from the edited file (or the hook cwd) to the nearest `.planning/ACTIVE`.
 - `notes` skill: create `.planning/` at the project root.

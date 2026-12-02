@@ -4,10 +4,12 @@
 # so /clear and compaction lose nothing. Stdout becomes context for Claude.
 . "$(dirname "$0")/lib.sh"
 lf_disabled && exit 0
+[ -d "$LF_PLANNING" ] || [ -n "$LF_MANY" ] || exit 0
 
 cat <<'EOF'
 [preflight] This project uses preflight. For any request that changes code: size it S/M/L first (triage skill). S: just do it and run the quick check. M: short plan, ask only on real choices, verify, commit. L: notes + plan skills, get approval before code, verify and commit each phase. Never answer your own questions. Never claim done without running checks.
 EOF
+[ -n "$LF_MANY" ] && printf '[preflight] Several tasks found below this folder; start Claude in one of their projects:\n%s\n' "$LF_MANY"
 
 if lf_active; then
   echo

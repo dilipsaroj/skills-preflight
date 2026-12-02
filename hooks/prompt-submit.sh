@@ -15,6 +15,7 @@ if lf_active; then
       echo "[preflight] You asked the user a question. Treat this message as the answer only if it actually answers it; log it as [user] in notes.md." ;;
   esac
 else
-  echo "[preflight] If this asks for a code change: state 'Size: S|M|L — reason' first and follow that size's process (triage skill)."
+  echo "[preflight] If this asks for a code change: state 'Size: S|M|L — reason' first and follow that size's process (triage skill). Skip this for questions that change nothing."
+  [ -n "$LF_MANY" ] && printf '[preflight] Several tasks found below this folder; start Claude in one of their projects:\n%s\n' "$LF_MANY"
 fi
 exit 0

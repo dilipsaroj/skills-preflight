@@ -49,6 +49,9 @@ rm -rf "$PROJ/.planning"
 run_hook plan-gate.sh "$EDIT_SRC";      expect_rc "edit allowed with no task" 0
 run_hook stop-gate.sh "$STOP";          expect_rc "stop allowed with no task" 0
 run_hook prompt-submit.sh '{"prompt":"fix typo"}'; expect_out "prompt reminder asks for size" "Size: S|M|L"
+expect_out "prompt reminder skips pure questions" "Skip this for questions"
+run_hook session-start.sh '{"source":"startup"}';  expect_no_out "no .planning: session start silent" "preflight"
+mkdir -p "$PROJ/.planning"
 run_hook session-start.sh '{"source":"startup"}';  expect_out "session start bootstrap" "This project uses preflight"
 run_hook session-start.sh '{"source":"startup"}';  expect_no_out "no ACTIVE TASK block" "ACTIVE TASK"
 
@@ -140,7 +143,24 @@ expect_rc "nested .planning edit allowed" 0
 run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$PROJ"'/src"}'
 expect_out "prompt finds task from cwd below session root" "Active task 'demo'"
 run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$ROOT"'"}'
-expect_out "cwd at session root falls back (no task)" "Size: S|M|L"
+expect_out "cwd at session root finds task below" "Active task 'demo'"
+run_from_root session-start.sh '{"source":"startup","cwd":"'"$ROOT"'"}'
+expect_out "session start at root finds task below" "ACTIVE TASK: demo"
+PROJ="$ROOT/a/b/c"; make_task L draft 1 "- [ ] Phase 1: A"; rm -rf "$ROOT/app"
+run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$ROOT"'"}'
+expect_out "task 3 levels down found" "Active task 'demo'"
+rm -rf "$ROOT/a"; PROJ="$ROOT/a/b/c/d"; make_task L draft 1 "- [ ] Phase 1: A"
+run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$ROOT"'"}'
+expect_out "task 4 levels down ignored" "Size: S|M|L"
+rm -rf "$ROOT/a"
+PROJ="$ROOT/one"; make_task L draft 1 "- [ ] Phase 1: A"
+PROJ="$ROOT/two"; make_task L draft 1 "- [ ] Phase 1: A"
+run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$ROOT"'"}'
+expect_no_out "two tasks below: none picked" "Active task"
+expect_out "two tasks below: both named" "one/.planning"
+run_from_root plan-gate.sh '{"tool_input":{"file_path":"'"$ROOT"'/other/x.ts"},"cwd":"'"$ROOT"'"}'
+expect_rc "downward search never gates edits outside project" 0
+rm -rf "$ROOT/one" "$ROOT/two"
 PROJ="$ROOT"
 
 rm -rf "$PROJ"
