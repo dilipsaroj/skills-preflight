@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.1.2 — 2026-12-02
+- New `discussion.md` per task: every user input, change, suggestion, answer and approval, quoted, with what it changed. Loaded on resume, shown in `/preflight:status`.
+- Everything is shown in chat: the full plan before approval (phases with files, verify, done-when; every `[agent-default]` decision; findings), and a `preflight updates` list at the end of every reply that wrote to `.planning/`.
+- User input updates `plan.md` and `notes.md` right away.
 - Fix: session-start and prompt hooks still missed the task when Claude Code was started in a parent folder (e.g. `~`), because they only walked up. With no file being edited, they now also look up to 3 folders below the root; one task is used, several are listed. Prunes hidden folders, `node_modules` and `Library` (about 0.1s in a home folder). The plan gate still only walks up from the edited file.
 - Fix: session-start no longer says "This project uses preflight" in folders without `.planning/`.
 - Per-prompt size reminder now says to skip it for questions that change nothing.

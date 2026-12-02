@@ -47,7 +47,15 @@ Rules for phases:
 - No "investigate", "figure out" or "TBD" phases. Investigation happens now, before the plan.
 
 ## 3. Ask for approval and stop
-Show the user the goal, the phases (one line each) and any assumption that is not confirmed. Ask: approve, or change something? Then **stop and wait**. Do not start Phase 1 in the same turn.
+Show the whole plan in chat, not a summary of it:
+- goal
+- every assumption, marked confirmed or not
+- out of scope
+- every phase with its Files, Verify and Done when
+- every `[agent-default]` decision from `notes.md` with its reason, so the user can overrule any of them
+- key findings that shaped the plan, and the open questions
+
+Ask: approve, or change something? Then **stop and wait**. Do not start Phase 1 in the same turn.
 
 If there is a real design choice inside the plan, use the `options` skill first; a plan built on a guessed decision is not ready for approval.
 
@@ -57,7 +65,7 @@ Only when the user says yes in their own words:
 - log `- <date> [user] approved plan` in `notes.md`
 - start Phase 1
 
-If the user asks for changes, edit the plan, keep `status: draft`, and ask again.
+If the user asks for changes, edit the plan, log the request in `discussion.md`, keep `status: draft`, show what changed in the plan (before → after), and ask again.
 
 ## Changing the plan later
 If reality differs from the plan mid-build, stop, update `plan.md`, set `status: waiting-user`, explain the change in two or three lines, and ask before continuing. Small wording fixes don't need approval; new phases, dropped phases and changed approaches do.

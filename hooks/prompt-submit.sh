@@ -8,6 +8,7 @@ if lf_active; then
   size="$(lf_field size)"; status="$(lf_field status)"; phase="$(lf_field phase)"
   total="$(lf_phases_all | wc -l | tr -d ' ')"
   echo "[preflight] Active task '$LF_SLUG' (size ${size:-?}, status ${status:-?}, phase ${phase:-?} of ${total:-?}). Continue it unless this message clearly starts something new."
+  echo "[preflight] If this message adds input, a change or a suggestion: log it in discussion.md, update plan.md/notes.md to match, and end your reply with a 'preflight updates' list of what changed."
   case "$status" in
     draft)
       echo "[preflight] The plan is waiting for approval. Approval counts only if this message actually approves it; then set status: in-progress." ;;

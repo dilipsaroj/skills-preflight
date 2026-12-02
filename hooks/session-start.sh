@@ -22,6 +22,11 @@ if lf_active; then
     echo "=== $LF_SLUG/notes.md (last 25 lines) ==="
     lf_strip_comments "$LF_NOTES" | tail -n 25
   fi
+  if [ -f "$LF_DIR/discussion.md" ]; then
+    echo
+    echo "=== $LF_SLUG/discussion.md (last 20 lines) ==="
+    lf_strip_comments "$LF_DIR/discussion.md" | tail -n 20
+  fi
   if [ -f "$LF_PROGRESS" ]; then
     echo
     echo "=== $LF_SLUG/progress.md (last 30 lines) ==="

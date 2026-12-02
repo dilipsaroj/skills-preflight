@@ -103,8 +103,13 @@ expect_out "resume shows active task" "ACTIVE TASK: demo"
 expect_out "resume includes plan" "Phase 2: B"
 expect_out "resume includes progress tail" "wire toggle into header"
 expect_no_out "html comments stripped" "comment that should be stripped"
+expect_no_out "resume without discussion.md is fine" "discussion.md"
+printf '# Discussion\n## 2026-12-02 10:00\nUser: "drop vercel"\n' > "$PROJ/.planning/demo/discussion.md"
+run_hook session-start.sh '{"source":"clear"}'
+expect_out "resume includes discussion tail" "drop vercel"
 run_hook prompt-submit.sh '{"prompt":"continue"}'
 expect_out "prompt shows phase x of y" "phase 2 of 2"
+expect_out "prompt asks to log input + show changes" "discussion.md"
 run_hook pre-compact.sh '{"trigger":"auto"}'
 if grep -q "context compacted (auto) — resume at phase 2" "$PROJ/.planning/demo/progress.md"; then ok "pre-compact writes marker"; else bad "pre-compact writes marker"; fi
 make_task L draft 1 "- [ ] Phase 1: A"
