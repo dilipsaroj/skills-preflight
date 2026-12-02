@@ -79,6 +79,7 @@ Disable everywhere: uninstall, or set `PREFLIGHT_DISABLE=1`.
 └── oauth-login/
     ├── plan.md            # size, status, phase + phased plan with verify steps
     ├── notes.md           # decisions ([user] / [agent-default]), findings, open questions
+    ├── discussion.md      # every user input, change or suggestion, and what it changed
     └── progress.md        # session log + VERIFY results with real output
 ```
 

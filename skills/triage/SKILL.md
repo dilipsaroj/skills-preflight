@@ -10,7 +10,7 @@ Pick the size from what the user asked, not from how interesting it is. When uns
 | Size | Looks like | Process |
 |---|---|---|
 | **S** | One file or a few lines; obvious fix; typo, rename, small style tweak, adding a log | Just do it. Run the quick check (typecheck or the relevant test) if one exists. No `.planning/` files. No questions unless the request is actually ambiguous. |
-| **M** | A few files; clear goal; small feature or bugfix with a known cause | Short plan (3–6 lines) in your reply. Ask with the `options` skill only if there is a real fork. Build, run `verify`, commit. Create `.planning/` files only if the work will span sessions. |
+| **M** | A few files; clear goal; small feature or bugfix with a known cause | Short plan (3–6 lines) in your reply, plus what you assume and what you're skipping. Ask with the `options` skill only if there is a real fork. Build, run `verify`, commit. Create `.planning/` files only if the work will span sessions. |
 | **L** | New feature, many files, unclear requirements, architecture or data-model change, anything you can't finish in one sitting | Full flow: `notes` skill to create `.planning/<slug>/`, `plan` skill to write the plan and get approval, `options` for real choices, build phase by phase, `verify` each phase, commit each phase. |
 
 ## Upgrade rule

@@ -34,10 +34,32 @@ case "$lf_start" in
   /*) lf_start="$(dirname "$lf_start")" ;;
   *)  lf_start="$(lf_json '.cwd' cwd)" ;;
 esac
+LF_FOUND=""
 while [ -n "$lf_start" ] && [ "$lf_start" != "/" ]; do
-  if [ -f "$lf_start/.planning/ACTIVE" ]; then LF_PLANNING="$lf_start/.planning"; break; fi
+  if [ -f "$lf_start/.planning/ACTIVE" ]; then LF_PLANNING="$lf_start/.planning"; LF_FOUND=1; break; fi
   lf_start="$(dirname "$lf_start")"
 done
+
+# No file being edited and nothing above: look up to 3 folders below the root
+# (e.g. Claude started in ~ for ~/Desktop/Projects/app). Use it only if exactly
+# one task is found; LF_MANY lists them otherwise. Never for edits, so the plan
+# gate only guards files inside the project.
+LF_MANY=""
+if [ -z "$LF_FOUND" ] && [ ! -f "$LF_PLANNING/ACTIVE" ] \
+   && [ -z "$(lf_json '.tool_input.file_path // .tool_input.notebook_path' file_path)" ]; then
+  # Match .planning dirs (not files inside them) so find never descends to depth 5.
+  # -mindepth 1, not 2: prune only fires from mindepth on, else ~/Library is walked.
+  lf_below="$(find "$LF_ROOT" -mindepth 1 -maxdepth 4 \
+      \( -name node_modules -o -name Library \) -prune \
+      -o -name .planning -type d -print -prune \
+      -o -name '.*' -prune 2>/dev/null \
+    | while read -r d; do [ -f "$d/ACTIVE" ] && printf '%s\n' "$d"; done)"
+  case "$(printf '%s' "$lf_below" | grep -c .)" in
+    0) ;;
+    1) LF_PLANNING="$lf_below" ;;
+    *) LF_MANY="$lf_below" ;;
+  esac
+fi
 
 lf_disabled() {
   [ "${PREFLIGHT_DISABLE:-}" = "1" ] && return 0

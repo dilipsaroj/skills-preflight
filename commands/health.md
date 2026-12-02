@@ -5,7 +5,7 @@ description: Check .planning/ for broken, stale or inconsistent preflight files
 Check the `.planning/` folder and report problems. Do not fix anything unless the user asks.
 
 Check:
-1. `.planning/ACTIVE` points to a folder that exists and contains `plan.md`, `notes.md`, `progress.md`.
+1. `.planning/ACTIVE` points to a folder that exists and contains `plan.md`, `notes.md`, `progress.md`, `discussion.md` (missing `discussion.md` on an older task is a warning, not an error).
 2. `plan.md` has valid header lines: `size:` (S/M/L), `status:` (draft/approved/in-progress/waiting-user/done), `phase:` (a number within the phase count).
 3. Every ticked phase `- [x] Phase N` has a matching `VERIFY phase N: PASS` line in `progress.md`.
 4. `status: done` only if every phase is ticked.
