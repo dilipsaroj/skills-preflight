@@ -9,7 +9,7 @@ The conversation is temporary. `.planning/` is the memory. Anything you would ne
 
 ## Start a task
 1. Pick a short slug from the task: `dark-mode-toggle`, `oauth-login`.
-2. Create `.planning/<slug>/` with three files. Write `plan.md` using the skeleton in the `plan` skill (it carries the `size:`/`status:`/`phase:` header the hooks read). Write `notes.md` and `progress.md` exactly as below:
+2. Create `.planning/<slug>/` at the project root (the folder holding package.json or .git), not in a parent folder. Add three files. Write `plan.md` using the skeleton in the `plan` skill (it carries the `size:`/`status:`/`phase:` header the hooks read). Write `notes.md` and `progress.md` exactly as below:
 
    `notes.md`:
    ```
