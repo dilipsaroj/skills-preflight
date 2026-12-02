@@ -121,6 +121,28 @@ RC=$?; expect_rc "PREFLIGHT_DISABLE=1 disables gate" 0
 printf '' | CLAUDE_PROJECT_DIR="$PROJ" bash "$HOOKS/stop-gate.sh" >/dev/null 2>&1
 RC=$?; [ $RC -eq 0 ] || [ $RC -eq 2 ] && ok "empty stdin does not crash (rc $RC)" || bad "empty stdin crashed (rc $RC)"
 
+echo "• project below the session root (Claude started in a parent folder)"
+ROOT="$PROJ"; PROJ="$ROOT/app"
+rm -rf "$ROOT/.planning"
+make_task L draft 1 "- [ ] Phase 1: A"
+run_from_root() {
+  local o e
+  o="$(mktemp)"; e="$(mktemp)"
+  printf '%s' "$2" | CLAUDE_PROJECT_DIR="$ROOT" bash "$HOOKS/$1" >"$o" 2>"$e"
+  RC=$?; OUT="$(cat "$o")"; ERR="$(cat "$e")"; rm -f "$o" "$e"
+}
+run_from_root plan-gate.sh '{"tool_input":{"file_path":"'"$PROJ"'/src/new/App.tsx"}}'
+expect_rc "edit inside nested project is gated" 2
+run_from_root plan-gate.sh '{"tool_input":{"file_path":"'"$ROOT"'/other/x.ts"}}'
+expect_rc "edit outside nested project not gated" 0
+run_from_root plan-gate.sh '{"tool_input":{"file_path":"'"$PROJ"'/.planning/demo/plan.md"}}'
+expect_rc "nested .planning edit allowed" 0
+run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$PROJ"'/src"}'
+expect_out "prompt finds task from cwd below session root" "Active task 'demo'"
+run_from_root prompt-submit.sh '{"prompt":"go","cwd":"'"$ROOT"'"}'
+expect_out "cwd at session root falls back (no task)" "Size: S|M|L"
+PROJ="$ROOT"
+
 rm -rf "$PROJ"
 echo
 echo "passed: $PASS  failed: $FAIL"

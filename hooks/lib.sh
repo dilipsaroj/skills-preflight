@@ -27,6 +27,18 @@ LF_ROOT="${CLAUDE_PROJECT_DIR:-}"
 [ -z "$LF_ROOT" ] && LF_ROOT="$PWD"
 LF_PLANNING="$LF_ROOT/.planning"
 
+# Claude may be started in a parent folder of the project. Walk up from the edited
+# file (or the hook's cwd) to the nearest .planning/ACTIVE; keep LF_ROOT if none.
+lf_start="$(lf_json '.tool_input.file_path // .tool_input.notebook_path' file_path)"
+case "$lf_start" in
+  /*) lf_start="$(dirname "$lf_start")" ;;
+  *)  lf_start="$(lf_json '.cwd' cwd)" ;;
+esac
+while [ -n "$lf_start" ] && [ "$lf_start" != "/" ]; do
+  if [ -f "$lf_start/.planning/ACTIVE" ]; then LF_PLANNING="$lf_start/.planning"; break; fi
+  lf_start="$(dirname "$lf_start")"
+done
+
 lf_disabled() {
   [ "${PREFLIGHT_DISABLE:-}" = "1" ] && return 0
   [ -f "$LF_PLANNING/.lf-off" ] && return 0
