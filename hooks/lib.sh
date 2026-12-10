@@ -67,7 +67,7 @@ lf_disabled() {
   return 1
 }
 
-# Sets LF_SLUG, LF_DIR, LF_PLAN, LF_NOTES, LF_PROGRESS. Returns 1 if no usable active task.
+# Sets LF_SLUG, LF_DIR, LF_PLAN, LF_NOTES, LF_DECISIONS, LF_PROGRESS. Returns 1 if no usable active task.
 lf_active() {
   LF_SLUG="" ; LF_DIR=""
   [ -f "$LF_PLANNING/ACTIVE" ] || return 1
@@ -77,6 +77,7 @@ lf_active() {
   LF_DIR="$LF_PLANNING/$LF_SLUG"
   LF_PLAN="$LF_DIR/plan.md"
   LF_NOTES="$LF_DIR/notes.md"
+  LF_DECISIONS="$LF_DIR/decisions.md"
   LF_PROGRESS="$LF_DIR/progress.md"
   [ -f "$LF_PLAN" ] || return 1
   return 0
@@ -103,9 +104,19 @@ lf_phase_passed() {
 
 # Print a file without HTML comment blocks (saves tokens when injecting context).
 lf_strip_comments() {
+  # Strips only the comment text, so a line like "| D1 | x <!-- y --> |" keeps its row.
   awk '
-    /<!--/ { incomment = 1 }
-    !incomment { print }
-    /-->/  { incomment = 0 }
+    {
+      line = $0; out = ""; touched = incomment
+      while (1) {
+        if (incomment) {
+          i = index(line, "-->"); if (!i) { line = ""; break }
+          line = substr(line, i + 3); incomment = 0
+        }
+        i = index(line, "<!--"); if (!i) { out = out line; break }
+        out = out substr(line, 1, i - 1); line = substr(line, i + 4); incomment = 1; touched = 1
+      }
+      if (!touched || out ~ /[^[:space:]]/) print out
+    }
   ' "$1" 2>/dev/null
 }

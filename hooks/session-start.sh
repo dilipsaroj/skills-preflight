@@ -17,6 +17,14 @@ if lf_active; then
   echo
   echo "=== $LF_SLUG/plan.md ==="
   lf_strip_comments "$LF_PLAN"
+  echo
+  if [ -f "$LF_DECISIONS" ]; then
+    # In full: decisions at the top of a log are the ones a tail would drop.
+    echo "=== $LF_SLUG/decisions.md ==="
+    lf_strip_comments "$LF_DECISIONS"
+  else
+    echo "[preflight] This task has no decisions.md. Create it now (notes skill) and move any Decisions lines from notes.md into it."
+  fi
   if [ -f "$LF_NOTES" ]; then
     echo
     echo "=== $LF_SLUG/notes.md (last 25 lines) ==="

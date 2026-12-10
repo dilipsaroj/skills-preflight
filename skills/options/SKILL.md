@@ -11,7 +11,7 @@ Ask the user only when **all** are true:
 - they lead to noticeably different code, cost, or behaviour,
 - the wrong pick would cost more than a few minutes to undo.
 
-Otherwise pick the conventional option, log it as `[agent-default]` in `notes.md` (or mention it in one line for S tasks), and keep going. Asking about trivia is as bad as guessing on big things.
+Otherwise pick the conventional option, record it as an `[agent-default]` row in `decisions.md` (or mention it in one line for S tasks), and keep going. Asking about trivia is as bad as guessing on big things.
 
 ## How to ask
 1. One question at a time. Bundle only if the questions are independent and you have at most 3.
@@ -25,6 +25,6 @@ Otherwise pick the conventional option, log it as `[agent-default]` in `notes.md
 **Never answer your own question.** Do not write "I'll go with A since it's recommended" in the same turn you asked. Do not treat silence, a vague reply, or an unrelated message as a choice. If the reply doesn't pick an option, ask once more, briefly.
 
 ## Logging
-When the user answers, append to `notes.md`:
-`- <date> [user] <decision> — chose <option> over <others>`
+When you ask, add the question as a Pending row in `decisions.md`. When the user answers, move it to Decided as a `[user]` row:
+`| D<n> | <date> | <area> | <decision> | [user] | chose <option> over <others> | Was P<n> |`
 Use `[user]` only for what the user actually said. If you had to fill a gap yourself, it is `[agent-default]`, even if you think they would agree.

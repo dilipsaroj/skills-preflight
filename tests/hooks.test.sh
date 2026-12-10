@@ -107,13 +107,31 @@ expect_no_out "resume without discussion.md is fine" "discussion.md"
 printf '# Discussion\n## 2026-12-02 10:00\nUser: "drop vercel"\n' > "$PROJ/.planning/demo/discussion.md"
 run_hook session-start.sh '{"source":"clear"}'
 expect_out "resume includes discussion tail" "drop vercel"
+expect_out "resume without decisions.md asks to create it" "no decisions.md"
+{ printf '# Decisions\n<!-- decisions comment -->\n| # | Decision |\n|---|---|\n'
+  for i in $(seq 1 40); do printf '| D%s | decision-row-%s |\n' "$i" "$i"; done; } > "$PROJ/.planning/demo/decisions.md"
+run_hook session-start.sh '{"source":"clear"}'
+expect_out "resume includes first decision of 40" "decision-row-1 "
+expect_out "resume includes last decision of 40" "decision-row-40 "
+expect_no_out "decisions comments stripped" "decisions comment"
+expect_no_out "decisions.md present: no create hint" "no decisions.md"
+printf '| D41 | keep <!-- why --> inline-row |\n<!-- a\n  b -->tail-after-comment\n' >> "$PROJ/.planning/demo/decisions.md"
+run_hook session-start.sh '{"source":"clear"}'
+expect_out "row with inline comment kept" "| D41 | keep  inline-row |"
+expect_no_out "inline comment text stripped" "why -->"
+expect_out "text after multi-line comment kept" "tail-after-comment"
 run_hook prompt-submit.sh '{"prompt":"continue"}'
 expect_out "prompt shows phase x of y" "phase 2 of 2"
 expect_out "prompt asks to log input + show changes" "discussion.md"
+expect_out "prompt asks to record decisions in decisions.md" "decisions.md"
 run_hook pre-compact.sh '{"trigger":"auto"}'
 if grep -q "context compacted (auto) — resume at phase 2" "$PROJ/.planning/demo/progress.md"; then ok "pre-compact writes marker"; else bad "pre-compact writes marker"; fi
 make_task L draft 1 "- [ ] Phase 1: A"
 run_hook prompt-submit.sh '{"prompt":"yes"}'; expect_out "draft reminder about approval" "waiting for approval"
+make_task L waiting-user 1 "- [ ] Phase 1: A"
+run_hook prompt-submit.sh '{"prompt":"option 2"}'
+expect_out "answer is logged as [user] row in decisions.md" "\[user\] row in decisions.md"
+expect_no_out "answer no longer logged in notes.md" "\[user\] in notes.md"
 
 echo "• safety + off switch"
 make_task L draft 1 "- [ ] Phase 1: A"

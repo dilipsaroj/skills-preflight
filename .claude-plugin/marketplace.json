@@ -9,7 +9,7 @@
       "name": "preflight",
       "source": "./",
       "description": "Size the task, plan first, ask before deciding, verify every phase, checkpoint with git, keep notes on disk.",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ]
 }

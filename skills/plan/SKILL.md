@@ -52,7 +52,7 @@ Show the whole plan in chat, not a summary of it:
 - every assumption, marked confirmed or not
 - out of scope
 - every phase with its Files, Verify and Done when
-- every `[agent-default]` decision from `notes.md` with its reason, so the user can overrule any of them
+- every `[agent-default]` row from `decisions.md` with its reason, so the user can overrule any of them
 - key findings that shaped the plan, and the open questions
 
 Ask: approve, or change something? Then **stop and wait**. Do not start Phase 1 in the same turn.
@@ -62,7 +62,7 @@ If there is a real design choice inside the plan, use the `options` skill first;
 ## 4. On approval
 Only when the user says yes in their own words:
 - set `status: in-progress` and `phase: 1`
-- log `- <date> [user] approved plan` in `notes.md`
+- add a `[user]` row `Plan | plan.md approved` in `decisions.md`
 - start Phase 1
 
 If the user asks for changes, edit the plan, log the request in `discussion.md`, keep `status: draft`, show what changed in the plan (before → after), and ask again.

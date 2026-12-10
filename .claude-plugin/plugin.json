@@ -1,6 +1,6 @@
 {
   "name": "preflight",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Lightweight discipline for Claude Code: size the task, plan first, ask before deciding, verify every phase, checkpoint with git, keep notes on disk. Process scales with the task.",
   "author": {
     "name": "Dilip Kumar Saroj"

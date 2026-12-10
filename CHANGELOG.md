@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 — 2026-12-10
+- New `decisions.md` per task: one table row per decision (`[user]` / `[agent-default]`, why, history) plus a Pending table for open questions. A changed decision edits its row instead of adding a new line.
+- Fix: decisions were lost on resume. They lived in append-only `notes.md`, and session start only loads its last 25 lines, so early decisions dropped out of context. Session start now loads `decisions.md` in full, and tells the agent to create it when an older task has none.
+- `notes.md` keeps findings and open questions only. `options`, `plan`, `/preflight:size`, `/preflight:status` and `/preflight:health` read and write `decisions.md`.
+- Prompt reminder: answers are logged as a `[user]` row in `decisions.md`.
+- Fix: a line with an inline `<!-- ... -->` comment was dropped whole when state was loaded on resume (any planning file). Only the comment text is stripped now, and text after a closing `-->` is kept.
+
 ## 0.1.2 — 2026-12-02
 - New `discussion.md` per task: every user input, change, suggestion, answer and approval, quoted, with what it changed. Loaded on resume, shown in `/preflight:status`.
 - Everything is shown in chat: the full plan before approval (phases with files, verify, done-when; every `[agent-default]` decision; findings), and a `preflight updates` list at the end of every reply that wrote to `.planning/`.

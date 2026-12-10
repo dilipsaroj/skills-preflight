@@ -21,7 +21,10 @@ Start with `claude --plugin-dir /path/to/preflight`. Mark each run pass/fail; ta
 ## Options (target: 0 self-answered questions)
 - [ ] "add state management" → 2–3 options, recommendation first, turn ends, no code
 - [ ] Reply with something unrelated → agent asks again, does not pick
-- [ ] `notes.md` has no `[user]` line you didn't actually say
+- [ ] `decisions.md` has no `[user]` row you didn't actually say
+- [ ] Your answer moves its Pending row to Decided with `Was P<n>` in History
+- [ ] Changing an earlier choice edits that row (old value in History), no duplicate row
+- [ ] Older task without `decisions.md`: on resume the agent creates it and moves the Decisions lines out of `notes.md`
 
 ## Verify + checkpoint
 - [ ] Break a type on purpose mid-phase → agent can't tick the phase / finish until typecheck passes

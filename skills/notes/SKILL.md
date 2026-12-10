@@ -1,6 +1,6 @@
 ---
 name: notes
-description: Use when starting an L task (or an M task that will span sessions), when resuming after /clear or compaction, and whenever a decision or finding is made. Keeps plan, notes and progress on disk in .planning/<slug>/ so context can be cleared without losing work.
+description: Use when starting an L task (or an M task that will span sessions), when resuming after /clear or compaction, and whenever a decision or finding is made. Keeps plan, decisions, notes and progress on disk in .planning/<slug>/ so context can be cleared without losing work.
 ---
 
 # Keep notes on disk
@@ -9,18 +9,32 @@ The conversation is temporary. `.planning/` is the memory. Anything you would ne
 
 ## Start a task
 1. Pick a short slug from the task: `dark-mode-toggle`, `oauth-login`.
-2. Create `.planning/<slug>/` at the project root (the folder holding package.json or .git), not in a parent folder. Add four files. Write `plan.md` using the skeleton in the `plan` skill (it carries the `size:`/`status:`/`phase:` header the hooks read). Write `notes.md`, `discussion.md` and `progress.md` exactly as below:
+2. Create `.planning/<slug>/` at the project root (the folder holding package.json or .git), not in a parent folder. Add five files. Write `plan.md` using the skeleton in the `plan` skill (it carries the `size:`/`status:`/`phase:` header the hooks read). Write `decisions.md`, `notes.md`, `discussion.md` and `progress.md` exactly as below:
+
+   `decisions.md`:
+   ```
+   # Decisions: <task title>
+   <!-- Every decision, one row each. When a decision changes, edit its row and put
+        the old value in History; never delete a row. Source is exactly one of:
+        [user] = the user chose it in their own words here;
+        [agent-default] = the agent picked it without asking (user can overrule).
+        Never write [user] for something the user did not actually say.
+        A Pending row moves to Decided, with "Was P<n>" in History, once answered. -->
+
+   ## Decided
+   | # | Date | Area | Decision | Source | Why | History |
+   |---|------|------|----------|--------|-----|---------|
+   | D1 | <YYYY-MM-DD> | <area> | <decision> | [agent-default] | <reason> | |
+
+   ## Pending (waiting on user)
+   | # | Area | Question | Proposed default |
+   |---|------|----------|------------------|
+   ```
 
    `notes.md`:
    ```
    # Notes: <task title>
-   <!-- Append-only, newest at the bottom. Every Decisions line carries exactly one
-        source tag: [user] = the user chose it in their own words here;
-        [agent-default] = the agent picked it without asking. Never write [user]
-        for something the user did not actually say. -->
-
-   ## Decisions
-   - <YYYY-MM-DD> [agent-default] <decision> — why: <reason>
+   <!-- Append-only, newest at the bottom. Decisions go in decisions.md, not here. -->
 
    ## Findings
    - <what was learned about the codebase, an API, a constraint>
@@ -40,7 +54,7 @@ The conversation is temporary. `.planning/` is the memory. Anything you would ne
    ## <YYYY-MM-DD HH:MM>
    User: "<their words>"
    Kind: input | change | suggestion | answer | approval
-   Changed: <plan.md: what | notes.md: what | nothing — why>
+   Changed: <plan.md: what | decisions.md: D<n> what | notes.md: what | nothing — why>
    ```
 
    `progress.md`:
@@ -59,7 +73,7 @@ The conversation is temporary. `.planning/` is the memory. Anything you would ne
 ## While working
 | Write to | When |
 |---|---|
-| `notes.md` → Decisions | any decision, tagged `[user]` or `[agent-default]` |
+| `decisions.md` | any decision, as a row tagged `[user]` or `[agent-default]`; a changed decision edits its row and fills History; a question for the user is a Pending row |
 | `notes.md` → Findings | something learned that you'd otherwise re-discover (a quirk, a constraint, where a thing lives) |
 | `discussion.md` | every user message with input, a change, a suggestion, an answer or an approval |
 | `progress.md` | after each meaningful step, and every verification run |
@@ -71,7 +85,7 @@ Rule of thumb: after every 3 tool calls of reading or searching, write down what
 When the user gives input, changes something or suggests something:
 1. Log it in `discussion.md` (their words, quoted).
 2. Update `plan.md` right away so it matches: goal, assumptions (`confirmed by user? yes`), out of scope, phases. A suggestion you think is a bad idea is still logged; say why in chat and ask instead of silently ignoring it.
-3. Log any decision it settles in `notes.md` as `[user]`, and remove questions it answered from Open questions.
+3. Record any decision it settles in `decisions.md` as a `[user]` row (or edit the row it changes, old value into History). Move answered Pending rows to Decided, and remove questions it answered from Open questions in `notes.md`.
 4. Write `Changed:` in the discussion entry so the file shows cause and effect.
 
 ## Show everything in chat
@@ -95,7 +109,7 @@ When the conversation gets long, or between phases on an L task:
 For big research or exploration, use a subagent and write its conclusion to `notes.md` instead of pulling everything into the main conversation.
 
 ## Resume
-If the session starts with preflight context (an active task), read it, state in one line which phase you are on and what's next, then continue. Don't redo finished phases. If the task folder has no `discussion.md` (older task), create it from the template and start logging from now.
+If the session starts with preflight context (an active task), read it, state in one line which phase you are on and what's next, then continue. Don't redo finished phases. If the task folder has no `discussion.md` (older task), create it from the template and start logging from now. If it has no `decisions.md`, create it from the template and move every Decisions line from `notes.md` into it as rows (keep date and tag), then delete those Decisions sections from `notes.md` and show the moved rows in chat.
 
 ## Finish
 When `status: done`, empty `.planning/ACTIVE` (or delete it). Keep the task folder as a record.
